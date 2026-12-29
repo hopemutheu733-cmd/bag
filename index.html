@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Bag</title><link rel="icon" type="image/png" href="bag-192.png"><link rel="manifest" href="./bag.json"><link rel="apple-touch-icon" href="bag-192.png"><meta name="theme-color" content="#ffe3f0">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:16px 14px 40px;background:radial-gradient(#ffc2d9 1.5px,transparent 2px) 0 0/22px 22px,#fff6ee;color:#3d1f33;font:15px/1.4 Fredoka,system-ui,sans-serif}
+header{text-align:center;background:linear-gradient(160deg,#ffd9e6,#eadcff);border-radius:32px;padding:18px;box-shadow:0 8px 0 #f5a9c4}
+header img{width:120px;height:120px;border-radius:50%;border:5px solid #fff;animation:hop 2.4s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-7px) rotate(-3deg)}}@media(prefers-reduced-motion:reduce){header img{animation:none}}
+h1{margin:6px 0 0;font-size:32px;color:#d6336c}h2{text-align:center;color:#d6336c;background:#ffd9e6;border-radius:99px;margin:24px 0 10px;font-size:20px;padding:5px}
+input,select,button{font:inherit;color:inherit;background:#fff;border:2px solid #f5a9c4;border-radius:99px;padding:11px 16px;width:100%;margin:4px 0}
+.go{background:#d6336c;color:#fff}
+#list,.kit{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+label.i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;position:relative;background:#fff;border:2px solid #ffd0e0;border-radius:20px;padding:14px 6px;min-height:96px;cursor:pointer;overflow-wrap:anywhere}
+label.i:has(:checked){background:#ffe0ec;border-color:#ff5f9a;box-shadow:0 4px 0 #ff5f9a}
+label.i input{appearance:none;width:auto;border:0;background:none;margin:0;padding:0;font-size:28px;line-height:1;order:-1}
+label.i input::before{content:"♡";color:#d6336c}label.i input:checked::before{content:"♥"}
+label.i button{position:absolute;top:2px;right:2px;width:auto;border:0;background:none;padding:2px 7px;margin:0}
+</style></head><body><header><img src="bag-512.png" alt="Smiling pink shopping bag"><h1>My Bag ♡</h1><div>Carry cute things, stay safe ✨</div></header><h2>Today’s bag</h2><select id="day" aria-label="Day"></select><div id="list"></div><input id="new" placeholder="Add an item for this day"><button class="go" id="add">Add item</button><button id="clear">Untick all</button><div id="kits"></div><h2>Emergency contact card</h2><input id="cn" placeholder="Contact name" aria-label="Contact name"><input id="cp" type="tel" placeholder="Phone" aria-label="Phone"><input id="cb" placeholder="My blood group" aria-label="Blood group">
+<script>const $=i=>document.getElementById(i),day=new Date().toLocaleDateString('en-CA');let d;try{d=JSON.parse(localStorage.getItem('bag'))}catch{}
+const keep=()=>{try{localStorage.setItem('bag',JSON.stringify(d));return true}catch{alert('Could not save. Storage may be full.');return false}};
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+function tick(box,text,on,set,del){const l=el('label'),c=el('input'),s=el('span',text);l.className='i';c.type='checkbox';c.checked=!!on;c.onchange=()=>set(c.checked);l.append(c,s);if(del){const b=el('button','✕');b.setAttribute('aria-label','Remove '+text);b.onclick=e=>{e.preventDefault();del()};l.append(b)}box.append(l)}
+const N=['Monday','Tuesday','Wednesday','Thursday','Friday'];d=d||{items:N.map(()=>['Laptop','Charger','Notebook and pen','Sunscreen','Water bottle']),done:{},on:day};
+if(d.on!==day){d.done={};d.on=day}N.forEach((n,i)=>{const o=el('option',n);o.value=i;$('day').append(o)});const w=new Date().getDay();$('day').value=w>0&&w<6?w-1:0;
+function draw(){const i=$('day').value;$('list').textContent='';d.items[i].forEach((x,j)=>tick($('list'),x==='Laptop'?'💻 Laptop':x,d.done[i+x],v=>{d.done[i+x]=v;keep()},()=>{d.items[i].splice(j,1);keep();draw()}))}
+const K={'Every girl’s bag':'👛 Wallet,📱 Phone,💄 Lip balm,🧴 Sanitiser,🤧 Tissues,🎀 Hair ties,🌸 Perfume,☀️ Sunscreen,🩷 Pads,🪮 Comb,🍬 Mints,🖊️ Pen,🪞 Mirror,💋 Makeup,💊 Pain relief,👝 Extra pouch,🔑 Keychain,🔋 Charger,🕶️ Sunglasses,💧 Water bottle,💻 Laptop'.split(','),'Tote essentials':['Wallet and ID','Phone and power bank','Keys','Earphones','Lip tint and mirror','Hand cream','Snacks and water'],'School emergency kit':['Tissues and wet wipes','Hand sanitiser','Sanitary pads','Pain relief','Plasters','Safety pins','Hair tie and clips','Deodorant and mini perfume','Blotting papers','Mints or gum']};
+function kits(){$('kits').textContent='';for(const [n,list] of Object.entries(K)){const g=el('div');g.className='kit';$('kits').append(el('h2',n),g);list.forEach(x=>tick(g,x,d.done[n+x],v=>{d.done[n+x]=v;keep()}))}}
+d.card=d.card||{};for(const k of ['cn','cp','cb']){$(k).value=d.card[k]||'';$(k).oninput=e=>{d.card[k]=e.target.value;keep()}}kits();
+$('day').onchange=draw;$('add').onclick=()=>{const x=$('new').value.trim();if(!x)return;d.items[$('day').value].push(x);$('new').value='';keep();draw()};$('clear').onclick=()=>{d.done={};keep();draw();kits()};draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');</script></body></html>
